@@ -43,11 +43,14 @@ import {VaultGuardianToken} from "../dao/VaultGuardianToken.sol";
 contract VaultGuardiansBase is AStaticTokenData, IVaultData {
     using SafeERC20 for IERC20;
 
+    // written Unused Error
     error VaultGuardiansBase__NotEnoughWeth(uint256 amount, uint256 amountNeeded);
     error VaultGuardiansBase__NotAGuardian(address guardianAddress, IERC20 token);
+    // written Unused Error
     error VaultGuardiansBase__CantQuitGuardianWithNonWethVaults(address guardianAddress);
     error VaultGuardiansBase__CantQuitWethWithThisFunction();
     error VaultGuardiansBase__TransferFailed();
+    // written Unused Error
     error VaultGuardiansBase__FeeTooSmall(uint256 fee, uint256 requiredFee);
     error VaultGuardiansBase__NotApprovedToken(address token);
 
@@ -62,9 +65,11 @@ contract VaultGuardiansBase is AStaticTokenData, IVaultData {
     address private immutable i_uniswapV2Router;
     VaultGuardianToken private immutable i_vgToken;
 
+    // @written medium Unused State Variable
     uint256 private constant GUARDIAN_FEE = 0.1 ether;
 
     // DAO updatable values
+    // q what is the purpose of params?
     uint256 internal s_guardianStakePrice = 10 ether;
     uint256 internal s_guardianAndDaoCut = 1000;
 
@@ -266,6 +271,7 @@ contract VaultGuardiansBase is AStaticTokenData, IVaultData {
      * @param tokenVault the vault that the guardian will be guarding
      */
     function _becomeTokenGuardian(IERC20 token, VaultShares tokenVault) private returns (address) {
+        // written Check for address(0) when assigning values to address state variables.
         s_guardians[msg.sender][token] = IVaultShares(address(tokenVault));
         emit GuardianAdded(msg.sender, token);
         i_vgToken.mint(msg.sender, s_guardianStakePrice);

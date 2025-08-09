@@ -79,8 +79,10 @@ contract VaultGuardians is Ownable, VaultGuardiansBase {
      * @dev this value will be divided by the number of shares whenever a user deposits into a vault
      * @dev historical vaults will not have their cuts updated, only vaults moving forward
      */
+    
     function updateGuardianAndDaoCut(uint256 newCut) external onlyOwner {
         s_guardianAndDaoCut = newCut;
+        // written wrong event
         emit VaultGuardians__UpdatedStakePrice(s_guardianAndDaoCut, newCut);
     }
 
@@ -90,6 +92,9 @@ contract VaultGuardians is Ownable, VaultGuardiansBase {
      * @dev Since this is owned by the DAO, the funds will always go to the DAO. 
      * @param asset The ERC20 to sweep
      */
+
+    // written anyone can call the function to sweep any ERC20 to owner
+    // it may cause some bugs and unpredictable security issues, lack control
     function sweepErc20s(IERC20 asset) external {
         uint256 amount = asset.balanceOf(address(this));
         emit VaultGuardians__SweptTokens(address(asset));

@@ -51,6 +51,8 @@ contract UniswapAdapter is AStaticUSDCData {
         if (!succ) {
             revert UniswapAdapter__TransferFailed();
         }
+        // written no slippage protect
+        // Using block.timestamp for swap deadline offers no protection
         uint256[] memory amounts = i_uniswapRouter.swapExactTokensForTokens({
             amountIn: amountOfTokenToSwap,
             amountOutMin: 0,
@@ -101,6 +103,8 @@ contract UniswapAdapter is AStaticUSDCData {
             deadline: block.timestamp
         });
         s_pathArray = [address(counterPartyToken), address(token)];
+        // written no slippage protect
+        // Using block.timestamp for swap deadline offers no protection
         uint256[] memory amounts = i_uniswapRouter.swapExactTokensForTokens({
             amountIn: counterPartyTokenAmount,
             amountOutMin: 0,

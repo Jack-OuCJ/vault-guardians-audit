@@ -97,12 +97,15 @@ contract VaultShares is ERC4626, IVaultShares, AaveAdapter, UniswapAdapter, Reen
         UniswapAdapter(constructorData.uniswapRouter, constructorData.weth, constructorData.usdc)
     {
         i_guardian = constructorData.guardian;
+        // written as a divident, this could be a vulnerability, check
         i_guardianAndDaoCut = constructorData.guardianAndDaoCut;
         i_vaultGuardians = constructorData.vaultGuardians;
         s_isActive = true;
         updateHoldingAllocation(constructorData.allocationData);
 
         // External calls
+        // q what happened if fails?
+        // written info check return value of external call
         i_aaveAToken =
             IERC20(IPool(constructorData.aavePool).getReserveData(address(constructorData.asset)).aTokenAddress);
         i_uniswapLiquidityToken = IERC20(i_uniswapFactory.getPair(address(constructorData.asset), address(i_weth)));
@@ -137,6 +140,7 @@ contract VaultShares is ERC4626, IVaultShares, AaveAdapter, UniswapAdapter, Reen
      * @notice Mints shares to the DAO and the guardian as a fee
      */
     // slither-disable-start reentrancy-eth
+    // @audit-low nonReentrant is Not the First Modifier
     function deposit(uint256 assets, address receiver)
         public
         override(ERC4626, IERC4626)
@@ -151,6 +155,7 @@ contract VaultShares is ERC4626, IVaultShares, AaveAdapter, UniswapAdapter, Reen
         uint256 shares = previewDeposit(assets);
         _deposit(_msgSender(), receiver, assets, shares);
 
+        // written low if i_guardianAndDaoCut == 0, this will revert
         _mint(i_guardian, shares / i_guardianAndDaoCut);
         _mint(i_vaultGuardians, shares / i_guardianAndDaoCut);
 
@@ -186,6 +191,8 @@ contract VaultShares is ERC4626, IVaultShares, AaveAdapter, UniswapAdapter, Reen
      * We first divest our assets so we get a good idea of how many assets we hold.
      * Then, we redeem for the user, and automatically reinvest.
      */
+    // q can b withdraw more than deposit?
+    // @audit-low nonReentrant is Not the First Modifier
     function withdraw(uint256 assets, address receiver, address owner)
         public
         override(IERC4626, ERC4626)
@@ -203,6 +210,7 @@ contract VaultShares is ERC4626, IVaultShares, AaveAdapter, UniswapAdapter, Reen
      * We first divest our assets so we get a good idea of how many assets we hold.
      * Then, we redeem for the user, and automatically reinvest.
      */
+    // @audit-low nonReentrant is Not the First Modifier
     function redeem(uint256 shares, address receiver, address owner)
         public
         override(IERC4626, ERC4626)
